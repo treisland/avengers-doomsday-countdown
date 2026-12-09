@@ -2,6 +2,8 @@
 
 An interactive, Marvel-themed countdown clock to **Avengers: Doomsday** (December 18, 2026) paired with an animated carousel of strictly in-universe MCU character dossiers and post-*Endgame* events.
 
+![Avengers: Doomsday Countdown & Tactical Dossier](images/preview.png)
+
 ## Features
 - **Live Animated Countdown Clock**: Tracks Days, Hours, Minutes, and Seconds to December 18, 2026, with a multiversal incursion proximity meter.
 - **In-Universe Dossiers**: 16 cards covering key MCU characters and post-*Endgame* events with promotional artwork and zero real-world actor spoilers.
