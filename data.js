@@ -1,13 +1,43 @@
 // Strictly in-universe Marvel Cinematic Universe (MCU) data.
 // Zero real-world actor, cast, or production references.
 
-const DOOMSDAY_TARGET_ISO = "2026-12-18T00:00:00";
-const ENDGAME_EPOCH_ISO = "2023-10-01T00:00:00"; // In-universe Blip era anchor
+const DOOMSDAY_PRESETS = {
+  us: { label: "US RELEASE // DEC 18, 2026", iso: "2026-12-18T00:00:00" },
+  intl: { label: "EARLY INT'L // DEC 16, 2026", iso: "2026-12-16T00:00:00" },
+};
+
+const ENDGAME_EPOCH_ISO = "2023-10-01T00:00:00";
+
+const DOSSIER_CATEGORIES = [
+  { id: "all", label: "ALL DOSSIERS" },
+  { id: "character", label: "MCU CHARACTERS" },
+  { id: "event", label: "POST-ENDGAME EVENTS" },
+];
+
+const ICONS = {
+  doom: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M32 6L52 16V34C52 46 43 55 32 58C21 55 12 46 12 34V16L32 6Z"/><path d="M20 26L28 29L22 33Z" fill="currentColor"/><path d="M44 26L36 29L42 33Z" fill="currentColor"/><path d="M23 41H41M25 45H39M28 49H36" stroke-linecap="round"/><path d="M32 6V18" stroke-linecap="round"/></svg>`,
+  timeline: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 32H54" stroke-linecap="round"/><path d="M22 32C28 20 38 14 52 12" stroke-linecap="round"/><path d="M26 32C34 42 42 48 54 50" stroke-linecap="round"/><path d="M18 32C24 26 28 18 36 10" stroke-linecap="round" stroke-dasharray="3 3"/><circle cx="22" cy="32" r="4" fill="currentColor"/></svg>`,
+  shield: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="32" cy="32" r="22"/><circle cx="32" cy="32" r="15"/><circle cx="32" cy="32" r="8"/><polygon points="32,25 34,30 39,30 35,33 36.5,38 32,35 27.5,38 29,33 25,30 30,30" fill="currentColor"/></svg>`,
+  blip: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="32" cy="32" r="20" stroke-dasharray="5 3"/><path d="M32 16V32L42 38" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 20L10 14M50 20L54 14M32 8V12" stroke-linecap="round"/></svg>`,
+  loki: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 48C14 34 14 16 20 8C22 18 26 24 32 24C38 24 42 18 44 8C50 16 50 34 42 48" stroke-linecap="round"/><path d="M32 24V54" stroke-linecap="round"/><path d="M32 38L22 30M32 38L42 30" stroke-linecap="round"/></svg>`,
+  scarlet: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 44L22 20L32 30L42 20L48 44" stroke-linejoin="round"/><path d="M26 16L32 8L38 16" stroke-linejoin="round"/><circle cx="32" cy="40" r="6"/></svg>`,
+  eye: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="32" cy="32" r="20"/><path d="M14 32C22 20 42 20 50 32C42 44 22 44 14 32Z"/><circle cx="32" cy="32" r="5" fill="currentColor"/></svg>`,
+  web: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="32" cy="32" r="22"/><path d="M32 10V54M10 32H54M16 16L48 48M48 16L16 48"/><circle cx="32" cy="32" r="9"/></svg>`,
+  four: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="32" cy="32" r="22"/><path d="M36 46V18L20 36H42" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  tiamut: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 48H54" stroke-linecap="round"/><path d="M18 48L26 22L32 14L38 22L46 48" stroke-linejoin="round"/><circle cx="32" cy="28" r="3" fill="currentColor"/></svg>`,
+  mjolnir: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="18" y="12" width="28" height="16" rx="2"/><path d="M32 28V52" stroke-width="3" stroke-linecap="round"/><path d="M24 20H40" stroke-linecap="round"/></svg>`,
+  hourglass: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 12H44L32 32L44 52H20L32 32L20 12Z" stroke-linejoin="round"/><path d="M16 12H48M16 52H48" stroke-linecap="round"/></svg>`,
+  spider: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="32" cy="32" rx="8" ry="12" fill="currentColor"/><path d="M24 26L12 16M24 32H10M24 38L12 48" stroke-linecap="round"/><path d="M40 26L52 16M40 32H54M40 38L52 48" stroke-linecap="round"/></svg>`,
+  asterisk: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M32 10V54M13 21L51 43M51 21L13 43" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="22" stroke-dasharray="4 4"/></svg>`,
+  panther: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 16L24 24H40L46 16L48 36L32 52L16 36L18 16Z" stroke-linejoin="round"/><path d="M23 33L28 36M41 33L36 36" stroke-linecap="round"/></svg>`,
+  star: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="32,8 37,24 54,24 40,34 45,52 32,41 19,52 24,34 10,24 27,24" stroke-linejoin="round"/></svg>`,
+};
 
 const DOSSIERS = [
   {
     id: "doctor-doom",
-    image: "https://cdn.marvel.com/content/2x/avengersdoomsday_lob_mas_mob_03.webp",
+    image: "images/doctor-doom.webp",
+    iconKey: "doom",
     type: "character",
     categoryLabel: "CHARACTER DOSSIER",
     title: "DOCTOR DOOM",
@@ -15,23 +45,21 @@ const DOSSIERS = [
     universe: "MULTIVERSAL THREAT",
     status: "OMEGA ALERT",
     accent: "emerald",
+    timelineDate: "2026 // DOOMSDAY APPROACH",
+    chronologyOrder: 8,
     summary:
       "Armored monarch, master of both bleeding-edge hyper-science and the mystic arts. Driven by an unyielding conviction that only his absolute rule can save a collapsing multiverse from total annihilation.",
+    briefing:
+      "Operating from Latveria across fractured dimensional boundaries, Victor Von Doom combines Doombots, arcane mastery rivaling the Sorcerer Supreme, and cold strategic brilliance. With incursions accelerating and no unified Avengers command on Earth-616, Doom views himself as the sole architect capable of forging order from multiversal ruin.",
     intelLabel: "THREAT VECTOR",
     intelValue: "Sorcery + Technopathy + Incursion Mastery",
-    emblem: `
-      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
-        <path d="M32 6L52 16V34C52 46 43 55 32 58C21 55 12 46 12 34V16L32 6Z" />
-        <path d="M20 26L28 29L22 33Z" fill="currentColor" />
-        <path d="M44 26L36 29L42 33Z" fill="currentColor" />
-        <path d="M23 41H41M25 45H39M28 49H36" stroke-linecap="round" />
-        <path d="M32 6V18" stroke-linecap="round" />
-      </svg>
-    `,
+    appearances: ["The Fantastic Four: First Steps", "Avengers: Doomsday"],
+    connections: ["fantastic-four", "loki-god-of-stories", "doctor-strange"],
   },
   {
     id: "sacred-timeline-shatter",
     image: "images/sacred_timeline_shatter_1796778531543.jpg",
+    iconKey: "timeline",
     type: "event",
     categoryLabel: "POST-ENDGAME EVENT // PHASE IV",
     title: "SHATTERING OF THE SACRED TIMELINE",
@@ -39,23 +67,21 @@ const DOSSIERS = [
     universe: "TVA / END OF TIME",
     status: "TIMELINE FRACTURED",
     accent: "emerald",
+    timelineDate: "PHASE IV // CITADEL BREACH",
+    chronologyOrder: 3,
     summary:
       "When Sylvie struck down He Who Remains, the Temporal Loom lost its singular control. Countless parallel branches erupted simultaneously, reopening the multiverse to warring variants and existential incursions.",
+    briefing:
+      "For eons, the Time Variance Authority pruned every branch that threatened the Sacred Timeline. Once Sylvie executed He Who Remains, the protective isolation of Earth-616 ended instantly—exposing every reality to cross-dimensional collisions and forcing the TVA to abandon pruning in favor of monitoring.",
     intelLabel: "MULTIVERSAL IMPACT",
     intelValue: "Infinite Branching Realities Unleashed",
-    emblem: `
-      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
-        <path d="M10 32H54" stroke-linecap="round" />
-        <path d="M22 32C28 20 38 14 52 12" stroke-linecap="round" />
-        <path d="M26 32C34 42 42 48 54 50" stroke-linecap="round" />
-        <path d="M18 32C24 26 28 18 36 10" stroke-linecap="round" stroke-dasharray="3 3" />
-        <circle cx="22" cy="32" r="4" fill="currentColor" />
-      </svg>
-    `,
+    appearances: ["Loki: Season 1", "Loki: Season 2"],
+    connections: ["loki-god-of-stories", "tva-anchor-crisis", "doctor-doom"],
   },
   {
     id: "captain-america-sam",
-    image: "https://cdn.marvel.com/content/2x/poster_6368443549112_83dec3a764b2378742a11fc25050ad07_3.webp",
+    image: "images/captain-america-sam.webp",
+    iconKey: "shield",
     type: "character",
     categoryLabel: "CHARACTER DOSSIER",
     title: "CAPTAIN AMERICA",
@@ -63,22 +89,21 @@ const DOSSIERS = [
     universe: "EARTH-616",
     status: "ACTIVE // REBUILDING",
     accent: "crimson",
+    timelineDate: "2026 // AVENGERS REBUILD",
+    chronologyOrder: 7,
     summary:
       "Chosen successor to Steve Rogers, Sam Wilson took up the vibranium shield after confronting the Global Repatriation Council. Now tasked with assembling a new Avengers line-up amid rising global and adamantium tensions.",
+    briefing:
+      "Outfitted with Wakandan vibranium wings and combat telemetry, Sam Wilson proved his resolve during the Celestial Island standoff and the Red Hulk crisis. Now he faces his greatest test: uniting fractured heroes—including a rival New Avengers squad—before multiversal war reaches Earth-616.",
     intelLabel: "KEY DIRECTIVE",
     intelValue: "Reconstitute Earth's Mightiest Heroes",
-    emblem: `
-      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
-        <circle cx="32" cy="32" r="22" />
-        <circle cx="32" cy="32" r="15" />
-        <circle cx="32" cy="32" r="8" />
-        <polygon points="32,25 34,30 39,30 35,33 36.5,38 32,35 27.5,38 29,33 25,30 30,30" fill="currentColor" />
-      </svg>
-    `,
+    appearances: ["The Falcon and the Winter Soldier", "Captain America: Brave New World"],
+    connections: ["the-blip-aftermath", "tiamut-adamantium", "new-avengers-formation"],
   },
   {
     id: "the-blip-aftermath",
     image: "images/the_blip_aftermath_1796778541469.jpg",
+    iconKey: "blip",
     type: "event",
     categoryLabel: "POST-ENDGAME EVENT // PHASE IV",
     title: "THE BLIP & GLOBAL RESURGENCE",
@@ -86,20 +111,20 @@ const DOSSIERS = [
     universe: "EARTH-616",
     status: "RESOLVED // SCARS REMAIN",
     accent: "gold",
+    timelineDate: "2023 // POST-BLIP ERA",
+    chronologyOrder: 1,
     summary:
       "Half of all living beings returned five years after Thanos's snap, overwhelming borders, governments, and resources. The chaos birthed the Flag Smashers, eroded trust in institutions, and fractured the original Avengers.",
+    briefing:
+      "While Hulk's snap restored trillions across the cosmos, the sudden displacement of housing, nations, and leadership left a deep geopolitical scar. With Tony Stark fallen, Steve Rogers retired, and Natasha Romanoff gone, Earth-616 lost its central defense network.",
     intelLabel: "MULTIVERSAL IMPACT",
     intelValue: "Power Vacuum & Rise of Secret Factions",
-    emblem: `
-      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
-        <circle cx="32" cy="32" r="20" stroke-dasharray="5 3" />
-        <path d="M32 16V32L42 38" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M14 20L10 14M50 20L54 14M32 8V12" stroke-linecap="round" />
-      </svg>
-    `,
+    appearances: ["Avengers: Endgame", "Spider-Man: Far From Home", "The Falcon and the Winter Soldier"],
+    connections: ["captain-america-sam", "westview-scarlet-witch", "tiamut-adamantium"],
   },
   {
     id: "loki-god-of-stories",
+    iconKey: "loki",
     type: "character",
     categoryLabel: "CHARACTER DOSSIER",
     title: "LOKI",
@@ -107,21 +132,21 @@ const DOSSIERS = [
     universe: "END OF TIME",
     status: "ASCENDED",
     accent: "emerald",
+    timelineDate: "END OF TIME // YGGDRASIL",
+    chronologyOrder: 3,
     summary:
       "After mastering time-slipping across centuries, Loki destroyed the failing Temporal Loom and seized the dying timeline strands himself—weaving them into a living Yggdrasil at the End of Time.",
+    briefing:
+      "No longer seeking a mortal throne, Loki sacrificed his own freedom to personally infuse dead and dying timelines with temporal life. Seated at the heart of Yggdrasil, he sustains infinite branches while the reformed TVA watches for existential threats.",
     intelLabel: "CURRENT POSTURE",
     intelValue: "Sustaining All Branches; TVA Watching Doom",
-    emblem: `
-      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
-        <path d="M22 48C14 34 14 16 20 8C22 18 26 24 32 24C38 24 42 18 44 8C50 16 50 34 42 48" stroke-linecap="round" />
-        <path d="M32 24V54" stroke-linecap="round" />
-        <path d="M32 38L22 30M32 38L42 30" stroke-linecap="round" />
-      </svg>
-    `,
+    appearances: ["Loki: Season 1", "Loki: Season 2"],
+    connections: ["sacred-timeline-shatter", "tva-anchor-crisis", "thor-odinson"],
   },
   {
     id: "westview-scarlet-witch",
     image: "images/westview_scarlet_witch_1796778536247.jpg",
+    iconKey: "scarlet",
     type: "event",
     categoryLabel: "POST-ENDGAME EVENT // PHASE IV",
     title: "WESTVIEW ANOMALY & DARKHOLD FALL",
@@ -129,21 +154,21 @@ const DOSSIERS = [
     universe: "EARTH-616 / 838",
     status: "SCARLET WITCH PRESUMED FALLEN",
     accent: "crimson",
+    timelineDate: "2023–2024 // CHAOS HEX",
+    chronologyOrder: 2,
     summary:
       "Grief-stricken after Endgame, Wanda Maximoff unconsciously ensnared Westview in Chaos Magic. Corrupted by the Darkhold, she later dreamwalked across Earth-838, slaughtering its Illuminati before collapsing Wundagore.",
+    briefing:
+      "Westview awakened Wanda's full Scarlet Witch prophecy and brought Monica Rambeau her cosmic light powers. Though Wanda ultimately destroyed every copy of the Darkhold across the multiverse to stop herself, her actions left Earth-838 destabilized and exposed how fragile dimensional barriers truly are.",
     intelLabel: "MULTIVERSAL IMPACT",
     intelValue: "Darkhold Destroyed Across All Realities",
-    emblem: `
-      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
-        <path d="M16 44L22 20L32 30L42 20L48 44" stroke-linejoin="round" />
-        <path d="M26 16L32 8L38 16" stroke-linejoin="round" />
-        <circle cx="32" cy="40" r="6" />
-      </svg>
-    `,
+    appearances: ["WandaVision", "Doctor Strange in the Multiverse of Madness"],
+    connections: ["doctor-strange", "the-blip-aftermath", "captain-marvel-breach"],
   },
   {
     id: "doctor-strange",
-    image: "https://cdn.marvel.com/content/2x/doctorstrangeinthemultiverseofmadness_lob_mas_mob_08b.webp",
+    image: "images/doctor-strange.webp",
+    iconKey: "eye",
     type: "character",
     categoryLabel: "CHARACTER DOSSIER",
     title: "DOCTOR STRANGE",
@@ -151,21 +176,21 @@ const DOSSIERS = [
     universe: "EARTH-616 / DARK DIMENSION",
     status: "OFF-WORLD // INCURSION DUTY",
     accent: "crimson",
+    timelineDate: "EARTH-616 / DARK DIMENSION",
+    chronologyOrder: 4,
     summary:
       "Having survived the Sinister Strange incursion and gained a third eye from the Darkhold, Strange departed Earth with Clea to repair a catastrophic tear between universes before reality collapses.",
+    briefing:
+      "Armed with hard-won knowledge of how dreamwalking triggers fatal incursions, Strange remains one of the few Earth-616 defenders who understands the true stakes of multiversal collapse. His expertise in mystic shields and dimensional geometry will be critical against Doctor Doom.",
     intelLabel: "KEY DIRECTIVE",
     intelValue: "Containing Multiversal Incursions",
-    emblem: `
-      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
-        <circle cx="32" cy="32" r="20" />
-        <path d="M14 32C22 20 42 20 50 32C42 44 22 44 14 32Z" />
-        <circle cx="32" cy="32" r="5" fill="currentColor" />
-      </svg>
-    `,
+    appearances: ["Spider-Man: No Way Home", "Doctor Strange in the Multiverse of Madness"],
+    connections: ["spiderman-memory-wipe", "westview-scarlet-witch", "doctor-doom"],
   },
   {
     id: "spiderman-memory-wipe",
     image: "images/spiderman_memory_wipe_1796778553803.jpg",
+    iconKey: "web",
     type: "event",
     categoryLabel: "POST-ENDGAME EVENT // PHASE IV",
     title: "THE MULTIVERSE MEMORY WIPE",
@@ -173,21 +198,21 @@ const DOSSIERS = [
     universe: "EARTH-616",
     status: "CONTAINED AT GREAT COST",
     accent: "crimson",
+    timelineDate: "2024 // LIBERTY RIFT",
+    chronologyOrder: 4,
     summary:
       "A botched Runes of Kof-Kol spell pulled villains and Spider-Men from adjacent universes into New York. To seal the cracking sky, Doctor Strange erased all knowledge of Peter Parker's identity from Earth-616.",
+    briefing:
+      "Though the three Spider-Men cured their visitors and prevented a total dimensional breach at Liberty Island, the event proved Earth-616's reality could be torn open by a single spell—and left Peter Parker completely alone without Stark resources or allies.",
     intelLabel: "MULTIVERSAL IMPACT",
     intelValue: "First Major Breach of Earth-616 Borders",
-    emblem: `
-      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
-        <circle cx="32" cy="32" r="22" />
-        <path d="M32 10V54M10 32H54M16 16L48 48M48 16L16 48" />
-        <circle cx="32" cy="32" r="9" />
-      </svg>
-    `,
+    appearances: ["Spider-Man: No Way Home"],
+    connections: ["spiderman-peter", "doctor-strange"],
   },
   {
     id: "fantastic-four",
-    image: "https://cdn.marvel.com/content/2x/mvsrc004-001_a07_mobile_masthead.webp",
+    image: "images/fantastic-four.webp",
+    iconKey: "four",
     type: "character",
     categoryLabel: "CHARACTER DOSSIER",
     title: "THE FANTASTIC FOUR",
@@ -195,20 +220,21 @@ const DOSSIERS = [
     universe: "EARTH-828",
     status: "INTERDIMENSIONAL",
     accent: "gold",
+    timelineDate: "EARTH-828 // FIRST STEPS",
+    chronologyOrder: 8,
     summary:
       "Pioneering cosmic explorers and Earth-828's foremost defenders. Equipped with unmatched intellect, cosmic-ray abilities, and experimental bridge technology that places them directly in Doctor Doom's path.",
+    briefing:
+      "Led by Reed Richards and Sue Storm, the Fantastic Four defended their retro-futuristic world against the planet-devouring Galactus. Their mastery of dimensional travel and deep history with Victor Von Doom make them pivotal allies for Earth-616.",
     intelLabel: "KEY DIRECTIVE",
     intelValue: "Dimensional Survival & Galactus Aftermath",
-    emblem: `
-      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4">
-        <circle cx="32" cy="32" r="22" />
-        <path d="M36 46V18L20 36H42" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-    `,
+    appearances: ["The Fantastic Four: First Steps", "Thunderbolts*"],
+    connections: ["doctor-doom", "new-avengers-formation"],
   },
   {
     id: "tiamut-adamantium",
-    image: "https://cdn.marvel.com/content/2x/eternals_ar_mas_mob_01.webp",
+    image: "images/tiamut-adamantium.webp",
+    iconKey: "tiamut",
     type: "event",
     categoryLabel: "POST-ENDGAME EVENT // PHASE IV-V",
     title: "TIAMUT EMERGENCE & ADAMANTIUM",
@@ -216,20 +242,20 @@ const DOSSIERS = [
     universe: "EARTH-616",
     status: "GEOPOLITICAL FLASHPOINT",
     accent: "gold",
+    timelineDate: "2024–2026 // CELESTIAL ISLAND",
+    chronologyOrder: 5,
     summary:
       "The Eternals halted the Emergence by turning the Celestial Tiamut to marble mid-birth. World powers soon discovered the island held adamantium—sparking an international arms race and diplomatic crisis.",
+    briefing:
+      "The towering Celestial corpse reshaped global politics. When the Leader manipulated nations over adamantium mining rights and transformed President Ross into Red Hulk, Sam Wilson stepped in to broker peace and salvage the treaty.",
     intelLabel: "MULTIVERSAL IMPACT",
     intelValue: "Adamantium Arms Race & Red Hulk Incident",
-    emblem: `
-      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
-        <path d="M10 48H54" stroke-linecap="round" />
-        <path d="M18 48L26 22L32 14L38 22L46 48" stroke-linejoin="round" />
-        <circle cx="32" cy="28" r="3" fill="currentColor" />
-      </svg>
-    `,
+    appearances: ["Eternals", "Captain America: Brave New World"],
+    connections: ["captain-america-sam", "shuri-black-panther"],
   },
   {
     id: "thor-odinson",
+    iconKey: "mjolnir",
     type: "character",
     categoryLabel: "CHARACTER DOSSIER",
     title: "THOR ODINSON",
@@ -237,20 +263,20 @@ const DOSSIERS = [
     universe: "EARTH-616 / COSMOS",
     status: "ACTIVE // COSMIC PATROL",
     accent: "gold",
+    timelineDate: "COSMOS // NEW ASGARD",
+    chronologyOrder: 5,
     summary:
       "Having overcome grief and defeated Gorr the God Butcher, Thor regained his purpose raising Gorr's resurrected daughter, Love. Wielding Stormbreaker, he remains one of the few original Avengers still standing.",
+    briefing:
+      "With New Asgard thriving on Earth and Stormbreaker's Bifrost granting instant interstellar transit, Thor commands unmatched Asgardian might—and retains a deep bond with his brother Loki across the cosmos.",
     intelLabel: "KEY DIRECTIVE",
     intelValue: "Cosmic Defense & Legacy Protection",
-    emblem: `
-      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
-        <rect x="18" y="12" width="28" height="16" rx="2" />
-        <path d="M32 28V52" stroke-width="3" stroke-linecap="round" />
-        <path d="M24 20H40" stroke-linecap="round" />
-      </svg>
-    `,
+    appearances: ["Thor: Love and Thunder"],
+    connections: ["loki-god-of-stories", "captain-marvel-breach"],
   },
   {
     id: "tva-anchor-crisis",
+    iconKey: "hourglass",
     type: "event",
     categoryLabel: "POST-ENDGAME EVENT // PHASE V",
     title: "THE VOID & ANCHOR BEING CRISIS",
@@ -258,19 +284,20 @@ const DOSSIERS = [
     universe: "EARTH-10005 / THE VOID",
     status: "STABILIZED BY TVA",
     accent: "emerald",
+    timelineDate: "PHASE V // TIME RIPPER",
+    chronologyOrder: 6,
     summary:
       "Rogue TVA agent Paradox tried to accelerate Earth-10005's decay after its Anchor Being died. Deadpool and a variant Wolverine thwarted the Time Ripper, proving timelines can be stabilized—but remain fragile.",
+    briefing:
+      "The crisis uncovered a fundamental law of the Multiverse: every universe relies on an Anchor Being whose loss triggers slow temporal collapse. It also showed how The Void at the End of Time harbors discarded variants capable of reshaping reality.",
     intelLabel: "MULTIVERSAL IMPACT",
     intelValue: "Anchor Beings Identified as Reality Keystones",
-    emblem: `
-      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
-        <path d="M20 12H44L32 32L44 52H20L32 32L20 12Z" stroke-linejoin="round" />
-        <path d="M16 12H48M16 52H48" stroke-linecap="round" />
-      </svg>
-    `,
+    appearances: ["Deadpool & Wolverine"],
+    connections: ["sacred-timeline-shatter", "loki-god-of-stories"],
   },
   {
     id: "spiderman-peter",
+    iconKey: "spider",
     type: "character",
     categoryLabel: "CHARACTER DOSSIER",
     title: "SPIDER-MAN",
@@ -278,21 +305,21 @@ const DOSSIERS = [
     universe: "EARTH-616",
     status: "ACTIVE // UNTRACKED",
     accent: "crimson",
+    timelineDate: "EARTH-616 // SOLO VIGILANTE",
+    chronologyOrder: 6,
     summary:
       "With Stark tech gone and no one alive remembering his true name, Peter Parker returned to his roots in a hand-stitched suit—patrolling New York alone while carrying the burden of multiversal loss.",
+    briefing:
+      "Despite being erased from every database and personal memory, Spider-Man remains one of New York's sharpest, most resilient heroes—already battle-tested against cross-dimensional foes and Thanos's armies.",
     intelLabel: "CURRENT POSTURE",
     intelValue: "Off-Grid Street Defender",
-    emblem: `
-      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
-        <ellipse cx="32" cy="32" rx="8" ry="12" fill="currentColor" />
-        <path d="M24 26L12 16M24 32H10M24 38L12 48" stroke-linecap="round" />
-        <path d="M40 26L52 16M40 32H54M40 38L52 48" stroke-linecap="round" />
-      </svg>
-    `,
+    appearances: ["Spider-Man: No Way Home"],
+    connections: ["spiderman-memory-wipe", "doctor-strange"],
   },
   {
     id: "new-avengers-formation",
-    image: "https://cdn.marvel.com/content/2x/thenewavengers_lob_mas_mob_02.webp",
+    image: "images/new-avengers-formation.webp",
+    iconKey: "asterisk",
     type: "event",
     categoryLabel: "POST-ENDGAME EVENT // PHASE V",
     title: "THE SENTRY & NEW AVENGERS",
@@ -300,19 +327,20 @@ const DOSSIERS = [
     universe: "EARTH-616",
     status: "RECENTLY CONCLUDED",
     accent: "crimson",
+    timelineDate: "2026 // MANHATTAN VOID",
+    chronologyOrder: 7,
     summary:
       "A covert O.X.E. super-soldier experiment unleashed The Void upon New York. An unlikely squad—Yelena Belova, Bucky Barnes, Red Guardian, Ghost, and U.S. Agent—entered the darkness to save Bob and emerged as a new Avengers unit.",
+    briefing:
+      "Originally sent to eliminate one another, the operatives forged an unbreakable bond inside Sentry's shadow dimension. Operating out of the former Avengers Tower, they now claim the New Avengers mantle while detecting an incoming dimensional ship from Earth-828.",
     intelLabel: "MULTIVERSAL IMPACT",
     intelValue: "Dual Avengers Claims & Sentry Containment",
-    emblem: `
-      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
-        <path d="M32 10V54M13 21L51 43M51 21L13 43" stroke-width="3" stroke-linecap="round" />
-        <circle cx="32" cy="32" r="22" stroke-dasharray="4 4" />
-      </svg>
-    `,
+    appearances: ["Thunderbolts*"],
+    connections: ["captain-america-sam", "fantastic-four"],
   },
   {
     id: "shuri-black-panther",
+    iconKey: "panther",
     type: "character",
     categoryLabel: "CHARACTER DOSSIER",
     title: "BLACK PANTHER",
@@ -320,20 +348,20 @@ const DOSSIERS = [
     universe: "EARTH-616",
     status: "ACTIVE // SOVEREIGN",
     accent: "gold",
+    timelineDate: "EARTH-616 // WAKANDA",
+    chronologyOrder: 5,
     summary:
       "Synthesizing a new Heart-Shaped Herb after Namor's assault, Shuri assumed the mantle of Black Panther. She balances Wakanda's technological supremacy with a secret alliance with Talokan.",
+    briefing:
+      "Combining genius-level engineering with kinetic vibranium armor, Shuri guards the world's largest vibranium reserves and commands Talokan's naval support—making Wakanda a decisive bastion if Earth-616 faces invasion.",
     intelLabel: "KEY DIRECTIVE",
     intelValue: "Vibranium Defense & Global Deterrence",
-    emblem: `
-      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
-        <path d="M18 16L24 24H40L46 16L48 36L32 52L16 36L18 16Z" stroke-linejoin="round" />
-        <path d="M23 33L28 36M41 33L36 36" stroke-linecap="round" />
-      </svg>
-    `,
+    appearances: ["Black Panther: Wakanda Forever"],
+    connections: ["tiamut-adamantium", "captain-america-sam"],
   },
   {
     id: "captain-marvel-breach",
-    image: "https://cdn.marvel.com/content/2x/themarvels_imax_digital_supplemental_tix_v3_lg.webp",
+    iconKey: "star",
     type: "character",
     categoryLabel: "CHARACTER DOSSIER",
     title: "CAPTAIN MARVEL",
@@ -341,14 +369,15 @@ const DOSSIERS = [
     universe: "EARTH-616",
     status: "ACTIVE // BREACH WATCH",
     accent: "gold",
+    timelineDate: "EARTH-616 / PARALLEL TEAR",
+    chronologyOrder: 6,
     summary:
       "After reigniting Hala's dying sun and losing Monica Rambeau through a space-time tear caused by the Quantum Bands, Carol Danvers now monitors cosmic anomalies linking Earth-616 to parallel realities.",
+    briefing:
+      "With Monica stranded in an alternate reality alongside Beast and Binary, Captain Marvel's search for a safe way to bridge the Quantum Band rift puts her directly on the frontlines of the approaching multiversal convergence.",
     intelLabel: "KEY DIRECTIVE",
     intelValue: "Recovering Monica & Tracking Space-Time Tears",
-    emblem: `
-      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2">
-        <polygon points="32,8 37,24 54,24 40,34 45,52 32,41 19,52 24,34 10,24 27,24" stroke-linejoin="round" />
-      </svg>
-    `,
+    appearances: ["The Marvels"],
+    connections: ["westview-scarlet-witch", "thor-odinson"],
   },
 ];

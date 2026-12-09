@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="doomsday">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -26,9 +26,22 @@
           <span class="marvel-box">MARVEL</span>
           <span class="studios-text">MULTIVERSE ARCHIVE</span>
         </div>
-        <div class="tva-status">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span class="mono-label">TIMELINE: SACRED-616 // INCURSION ALERT</span>
+
+        <div class="hud-utility-bar">
+          <div class="theme-switcher" role="group" aria-label="HUD Theme">
+            <button class="util-btn active" data-theme-choice="doomsday" title="Doomsday Emerald Theme">DOOMSDAY</button>
+            <button class="util-btn" data-theme-choice="tva" title="TVA Retro Amber Theme">TVA AMBER</button>
+            <button class="util-btn" data-theme-choice="stark" title="Stark Crimson & Gold Theme">STARK HUD</button>
+          </div>
+
+          <button class="util-btn sfx-btn" id="btn-sfx" aria-pressed="false" title="Toggle HUD Sound Effects">
+            SFX: OFF
+          </button>
+
+          <div class="tva-status">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span class="mono-label">TIMELINE: SACRED-616 // INCURSION ALERT</span>
+          </div>
         </div>
       </div>
 
@@ -47,14 +60,27 @@
 
     <!-- Animated Countdown Clock -->
     <section class="countdown-section" aria-label="Countdown to Avengers: Doomsday">
-      <div class="countdown-hud">
+      <div class="countdown-hud" id="countdown-hud">
         <div class="hud-corner tl" aria-hidden="true"></div>
         <div class="hud-corner tr" aria-hidden="true"></div>
         <div class="hud-corner bl" aria-hidden="true"></div>
         <div class="hud-corner br" aria-hidden="true"></div>
 
         <div class="countdown-meta">
-          <span class="meta-tag">TARGET CONVERGENCE: DEC 18, 2026</span>
+          <div class="premiere-controls">
+            <label for="premiere-select" class="sr-only">Target Premiere</label>
+            <select id="premiere-select" class="hud-select">
+              <option value="us">TARGET: US RELEASE // DEC 18, 2026</option>
+              <option value="intl">TARGET: EARLY INT'L // DEC 16, 2026</option>
+              <option value="custom">TARGET: CUSTOM SHOWTIME</option>
+            </select>
+            <input
+              type="datetime-local"
+              id="custom-datetime"
+              class="hud-datetime hidden"
+              aria-label="Custom showtime date and time"
+            />
+          </div>
           <span class="meta-tag emerald" id="countdown-phase-tag">T-MINUS APPROACHING</span>
         </div>
 
@@ -110,25 +136,52 @@
       </div>
     </section>
 
-    <!-- Carousel Controls & Filter Bar -->
-    <section class="carousel-section" aria-label="MCU Characters and Post-Endgame Events Carousel">
+    <!-- Dossier Controls, Search & View Toggle -->
+    <section class="carousel-section" aria-label="MCU Characters and Post-Endgame Events">
       <div class="carousel-toolbar">
-        <div class="filter-pills" role="tablist" aria-label="Filter dossiers">
-          <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">
-            ALL DOSSIERS <span class="count-badge" id="count-all">0</span>
-          </button>
-          <button class="filter-btn" data-filter="character" role="tab" aria-selected="false">
-            MCU CHARACTERS <span class="count-badge" id="count-character">0</span>
-          </button>
-          <button class="filter-btn" data-filter="event" role="tab" aria-selected="false">
-            POST-ENDGAME EVENTS <span class="count-badge" id="count-event">0</span>
-          </button>
+        <div class="filter-pills" id="filter-pills" role="tablist" aria-label="Filter dossiers">
+          <!-- Generated dynamically from DOSSIER_CATEGORIES -->
         </div>
 
+        <div class="toolbar-right">
+          <div class="search-wrap">
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              placeholder="Search dossiers... ( / )"
+              aria-label="Search dossiers"
+            />
+          </div>
+
+          <select id="universe-filter" class="hud-select compact" aria-label="Filter by universe">
+            <option value="all">ALL UNIVERSES</option>
+          </select>
+
+          <div class="view-toggle" role="group" aria-label="View mode">
+            <button class="util-btn active" id="btn-view-carousel" data-view="carousel">CAROUSEL</button>
+            <button class="util-btn" id="btn-view-timeline" data-view="timeline">TIMELINE</button>
+          </div>
+
+          <button class="util-btn" id="btn-autoplay" aria-pressed="false" title="Toggle Auto-Play Briefing">
+            AUTO-PLAY
+          </button>
+        </div>
+      </div>
+
+      <div class="sub-toolbar">
         <div class="nav-hints">
           <span class="hint-chip"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> Navigate</span>
-          <span class="hint-chip">Click any card to focus</span>
+          <span class="hint-chip"><kbd>Enter</kbd> or click active card for full briefing</span>
+          <span class="hint-chip"><kbd>/</kbd> Search</span>
         </div>
+        <div class="active-counter mono-label" id="active-counter">01 / 16</div>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state hidden" id="empty-state">
+        <p>NO MATCHING DOSSIERS IN ARCHIVE</p>
+        <button class="util-btn" id="btn-reset-filters">RESET FILTERS</button>
       </div>
 
       <!-- Carousel Stage -->
@@ -162,12 +215,71 @@
         </button>
       </div>
 
-      <!-- Scrubber Dots & Active Card Counter -->
-      <div class="carousel-footer">
+      <!-- Scrubber Dots -->
+      <div class="carousel-footer" id="carousel-footer">
         <div class="dots-container" id="dots-container" role="tablist" aria-label="Select dossier"></div>
-        <div class="active-counter mono-label" id="active-counter">01 / 16</div>
+      </div>
+
+      <!-- Chronological Timeline View -->
+      <div class="timeline-view hidden" id="timeline-view" aria-label="Post-Endgame Chronological Timeline">
+        <div class="timeline-spine" aria-hidden="true"></div>
+        <div class="timeline-list" id="timeline-list">
+          <!-- Timeline items injected by app.js -->
+        </div>
       </div>
     </section>
+  </div>
+
+  <!-- Expandable Dossier Briefing Modal -->
+  <div class="modal-backdrop hidden" id="dossier-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card" id="modal-card">
+      <button class="modal-close" id="modal-close" aria-label="Close briefing (Esc)">
+        &times;
+      </button>
+
+      <div class="modal-hero" id="modal-hero">
+        <div class="card-fallback-art" id="modal-fallback" aria-hidden="true">
+          <div class="fallback-emblem" id="modal-fallback-emblem"></div>
+        </div>
+        <img class="modal-img" id="modal-img" alt="" />
+        <div class="card-media-scrim" aria-hidden="true"></div>
+        <div class="modal-hero-meta">
+          <span class="card-type-pill" id="modal-category"></span>
+          <span class="meta-badge" id="modal-timeline-date"></span>
+        </div>
+      </div>
+
+      <div class="modal-content">
+        <div class="modal-title-row">
+          <div>
+            <h2 class="modal-title" id="modal-title"></h2>
+            <p class="modal-subtitle" id="modal-subtitle"></p>
+          </div>
+          <div class="card-badges">
+            <span class="meta-badge" id="modal-universe"></span>
+            <span class="meta-badge" id="modal-status"></span>
+          </div>
+        </div>
+
+        <p class="modal-briefing" id="modal-briefing"></p>
+
+        <div class="modal-grid">
+          <div class="modal-panel">
+            <span class="intel-label" id="modal-intel-label"></span>
+            <span class="intel-value" id="modal-intel-value"></span>
+          </div>
+          <div class="modal-panel">
+            <span class="intel-label">KEY MCU CHAPTERS</span>
+            <div class="chip-row" id="modal-appearances"></div>
+          </div>
+        </div>
+
+        <div class="modal-connections-wrap">
+          <span class="intel-label">CONNECTED DOSSIERS (CLICK TO JUMP)</span>
+          <div class="chip-row" id="modal-connections"></div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="data.js"></script>
